@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventario de Autopartes - Almacén KY</title>
+  <link rel="icon" href="https://fav.farm/⚙️">
+</head>
+<body>
+  <h1>Sistema cargando... ⚙️</h1>
+  <p>Por favor, habilita JavaScript. El contenido será visible cuando el sistema Firebase se cargue.</p>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, set, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBGXWmM74hRpPOryfOnnzk18c2lShG2CYg",
+      authDomain: "inventarioautopartes.firebaseapp.com",
+      databaseURL: "https://inventarioautopartes-default-rtdb.firebaseio.com",
+      projectId: "inventarioautopartes",
+      storageBucket: "inventarioautopartes.firebasestorage.app",
+      messagingSenderId: "587249751396",
+      appId: "1:587249751396:web:5734fe87ee401836f9d671"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const inventoryRef = ref(db, 'inventario');
+
+    window.onload = () => {
+      document.body.innerHTML = `
+        <div style="padding: 2rem;">
+          <h2>Inventario Autopartes</h2>
+          <input type="text" id="buscar" placeholder="Buscar..." style="width: 100%; padding: 0.5rem;">
+          <table border="1" cellpadding="8" cellspacing="0" style="margin-top: 1rem; width: 100%;">
+            <thead>
+              <tr>
+                <th>ID</th><th>Nombre</th><th>Condición</th><th>Precio</th><th>Stock</th><th>Ubicación</th><th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-inventario"></tbody>
+          </table>
+        </div>
+      `;
+
+      const tbody = document.getElementById('tabla-inventario');
+      const buscar = document.getElementById('buscar');
+
+      let data = [];
+
+      const renderTabla = (items) => {
+        tbody.innerHTML = '';
+        items.forEach(item => {
+          const mensaje = encodeURIComponent(`Hola, estoy interesado en cotizar esta parte:\n\nID: ${item.id}\nNombre: ${item.nombre}\nCondición: ${item.condicion}\nPrecio: $${item.precio}\nUbicación: ${item.ubicacion}`);
+          const whatsappURL = `https://wa.me/50489335297?text=${mensaje}`;
+          tbody.innerHTML += `
+            <tr>
+              <td>${item.id}</td>
+              <td>${item.nombre}</td>
+              <td>${item.condicion}</td>
+              <td>$${item.precio}</td>
+              <td>${item.stock}</td>
+              <td>${item.ubicacion}</td>
+              <td><a href="${whatsappURL}" target="_blank">Cotizar</a></td>
+            </tr>
+          `;
+        });
+      };
+
+      buscar.addEventListener('input', () => {
+        const f = buscar.value.toLowerCase();
+        const filtrados = data.filter(i =>
+          i.id.toLowerCase().includes(f) ||
+          i.nombre.toLowerCase().includes(f) ||
+          i.ubicacion.toLowerCase().includes(f)
+        );
+        renderTabla(filtrados);
+      });
+
+      onValue(inventoryRef, (snap) => {
+        data = [];
+        snap.forEach(child => {
+          data.push(child.val());
+        });
+        renderTabla(data);
+      });
+    };
+  </script>
+</body>
+</html>
